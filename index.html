@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국형 비부비동 결과 검사 (K-SNOT-22)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Home / Login Screen -->
+        <section id="home-screen" class="screen active">
+            <header>
+                <h1>K-SNOT-22</h1>
+                <p>한국형 비부비동 결과 검사</p>
+            </header>
+
+            <div class="card login-card">
+                <div class="input-group">
+                    <label for="patient-id">환자 번호</label>
+                    <input type="text" id="patient-id" placeholder="환자 번호를 입력하세요" autocomplete="off">
+                </div>
+                <div class="action-buttons">
+                    <button id="btn-start" class="btn primary-btn">검사 시작</button>
+                    <button id="btn-history" class="btn secondary-btn" style="display: none;">이전 결과 보기</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Survey Screen -->
+        <section id="survey-screen" class="screen">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="survey-header">
+                <span id="question-counter">문항 1 / 22</span>
+                <span id="current-patient-display" class="badge"></span>
+            </div>
+
+            <div class="card question-card">
+                <div class="scale-info">
+                    <p>지난 <strong>2주 동안</strong> 아래 증상들로 인해 얼마나 불편함을 느끼셨는지 0점에서 5점 사이로 매겨 주십시오.</p>
+                </div>
+                <h2 id="question-text">질문 텍스트가 여기에 표시됩니다.</h2>
+
+                <div class="options-container">
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="5">
+                        <div class="option-content">
+                            <span class="option-text">아주 심함 (Problem as bad as it can be)</span>
+                            <span class="option-score">(5점)</span>
+                        </div>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="4">
+                        <div class="option-content">
+                            <span class="option-text">심함 (Severe problem)</span>
+                            <span class="option-score">(4점)</span>
+                        </div>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="3">
+                        <div class="option-content">
+                            <span class="option-text">중등도 (Moderate problem)</span>
+                            <span class="option-score">(3점)</span>
+                        </div>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="2">
+                        <div class="option-content">
+                            <span class="option-text">경미함 (Mild or slight problem)</span>
+                            <span class="option-score">(2점)</span>
+                        </div>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="1">
+                        <div class="option-content">
+                            <span class="option-text">아주 경미함 (Very mild problem)</span>
+                            <span class="option-score">(1점)</span>
+                        </div>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="0">
+                        <div class="option-content">
+                            <span class="option-text">전혀 문제 없음 (No problem)</span>
+                            <span class="option-score">(0점)</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button id="btn-prev" class="btn secondary-btn" disabled>이전</button>
+                <button id="btn-next" class="btn primary-btn" disabled>다음</button>
+            </div>
+        </section>
+
+        <!-- Top 3 Symptoms Screen -->
+        <section id="top-symptoms-screen" class="screen">
+            <div class="progress-bar-container">
+                <div class="progress-bar" style="width: 100%"></div>
+            </div>
+            <div class="survey-header">
+                <span>가장 불편한 증상 선택</span>
+                <span id="top-patient-display" class="badge"></span>
+            </div>
+
+            <div class="card question-card">
+                <div class="scale-info">
+                    <p>본인에게 <strong>가장 큰 영향을 미치는 증상 3가지</strong>를 선택해 주십시오.</p>
+                    <p class="selection-count">선택: <span id="selected-count">0</span> / 3</p>
+                </div>
+
+                <div class="top-options-container" id="top-symptoms-list">
+                    <!-- Checkboxes injected via JS -->
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button id="btn-top-prev" class="btn secondary-btn">이전</button>
+                <button id="btn-finish" class="btn primary-btn" disabled>결과 보기</button>
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="result-screen" class="screen">
+            <header>
+                <h2>검사 결과</h2>
+                <span id="result-patient-display" class="badge"></span>
+            </header>
+
+            <div class="card result-card">
+                <div class="total-score-box">
+                    <h3>총점</h3>
+                    <div class="score-display">
+                        <span id="total-score-value">0</span>
+                        <span class="total-max">/ 110</span>
+                    </div>
+                    <div id="severity-badge" class="severity-badge"></div>
+                    <p id="severity-desc" class="severity-desc"></p>
+                </div>
+
+                <div class="subscale-scores">
+                    <div class="subscale-item">
+                        <span class="subscale-label">비과적 증상 (Nasal)</span>
+                        <div class="subscale-bar-container">
+                            <div id="bar-nasal" class="subscale-bar" style="width: 0%"></div>
+                        </div>
+                        <span id="score-nasal" class="subscale-value">0 / 35</span>
+                    </div>
+                    <div class="subscale-item">
+                        <span class="subscale-label">귀 및 안면 증상 (Ear & Facial)</span>
+                        <div class="subscale-bar-container">
+                            <div id="bar-earFacial" class="subscale-bar" style="width: 0%"></div>
+                        </div>
+                        <span id="score-earFacial" class="subscale-value">0 / 20</span>
+                    </div>
+                    <div class="subscale-item">
+                        <span class="subscale-label">수면 장애 (Sleep)</span>
+                        <div class="subscale-bar-container">
+                            <div id="bar-sleep" class="subscale-bar" style="width: 0%"></div>
+                        </div>
+                        <span id="score-sleep" class="subscale-value">0 / 25</span>
+                    </div>
+                    <div class="subscale-item">
+                        <span class="subscale-label">일상/정서 (Psychological)</span>
+                        <div class="subscale-bar-container">
+                            <div id="bar-psycho" class="subscale-bar" style="width: 0%"></div>
+                        </div>
+                        <span id="score-psycho" class="subscale-value">0 / 30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 3 Symptoms Display -->
+            <div class="card top-symptoms-display">
+                <h3>가장 불편한 증상 Top 3</h3>
+                <ul id="selected-top-symptoms-list" class="top-symptom-results">
+                    <!-- Injected via JS -->
+                </ul>
+            </div>
+
+            <div class="history-comparison card" id="history-comparison-section" style="display: none;">
+                <h3>이전 결과 비교</h3>
+                <div class="history-chart-placeholder">
+                    <canvas id="historyChart"></canvas>
+                </div>
+                <div id="clinically-significant-diff" class="clinical-diff" style="display: none;">
+                    <strong>임상적 유의성:</strong> 이전 검사 대비 9점 이상 변화가 발생했습니다.
+                </div>
+            </div>
+
+            <!-- Detailed Answers Section -->
+            <div class="card details-card">
+                <button id="btn-toggle-details" class="btn secondary-btn details-toggle-btn">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round" class="toggle-icon">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    문항별 응답 결과 보기
+                </button>
+                <div id="detailed-answers-container" class="detailed-answers" style="display: none;">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="btn-home-from-result" class="btn primary-btn">처음으로</button>
+                <button id="btn-view-history-from-result" class="btn secondary-btn">히스토리 전체 보기</button>
+            </div>
+        </section>
+
+        <!-- History Screen -->
+        <section id="history-screen" class="screen">
+            <header>
+                <button id="btn-back-from-history" class="icon-btn">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <h2>검사 기록</h2>
+            </header>
+
+            <div class="card history-card">
+                <div class="history-header">
+                    <span id="history-patient-display" class="badge"></span>
+                </div>
+
+                <div class="history-list" id="history-list">
+                    <!-- History items injected via JS -->
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
